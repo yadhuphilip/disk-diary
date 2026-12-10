@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DiskDiary</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="prompt">■</span>
+      <span class="brand-name">DiskDiary</span>
+      <span class="host-tag">macbook · /</span>
+    </div>
+    <div class="topbar-right">
+      <span id="updated" class="muted mono">–</span>
+      <button id="theme-toggle" class="icon-btn" title="Toggle light / dark" aria-label="Toggle theme">◐</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="stats">
+      <article class="card">
+        <div class="card-label">Total</div>
+        <div class="card-value mono" id="stat-total">–</div>
+        <div class="card-sub">local disk</div>
+      </article>
+      <article class="card">
+        <div class="card-label">Used</div>
+        <div class="card-value mono" id="stat-used">–</div>
+        <div class="card-sub" id="stat-used-sub">–</div>
+      </article>
+      <article class="card">
+        <div class="card-label">Free</div>
+        <div class="card-value mono" id="stat-free">–</div>
+        <div class="card-sub">available</div>
+      </article>
+      <article class="card">
+        <div class="card-label">Today</div>
+        <div class="card-value mono" id="stat-delta">–</div>
+        <div class="card-sub" id="stat-delta-sub">since last snapshot</div>
+      </article>
+    </section>
+
+    <section class="panel gauge-panel">
+      <div class="panel-head">
+        <h2>Capacity</h2>
+        <span class="muted mono" id="gauge-pct">–</span>
+      </div>
+      <div class="gauge" id="gauge">
+        <div class="gauge-fill" id="gauge-fill"></div>
+      </div>
+      <div class="gauge-legend mono">
+        <span><i class="dot dot-used"></i> used</span>
+        <span><i class="dot dot-free"></i> free</span>
+      </div>
+    </section>
+
+    <div class="grid-2">
+      <section class="panel chart-panel">
+        <div class="panel-head">
+          <h2>Daily used space</h2>
+          <span class="muted mono" id="chart-range">–</span>
+        </div>
+        <div class="chart-wrap">
+          <svg id="chart" viewBox="0 0 640 240" preserveAspectRatio="none" role="img" aria-label="Daily used disk space"></svg>
+          <div id="chart-tip" class="chart-tip mono hidden"></div>
+        </div>
+      </section>
+
+      <section class="panel heatmap-panel">
+        <div class="panel-head">
+          <h2>Last 12 weeks</h2>
+          <span class="muted mono">used / day</span>
+        </div>
+        <div id="heatmap" class="heatmap"></div>
+        <div class="heat-legend muted mono">
+          <span>less</span>
+          <i class="cell lvl-1"></i><i class="cell lvl-2"></i><i class="cell lvl-3"></i><i class="cell lvl-4"></i><i class="cell lvl-5"></i>
+          <span>more</span>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel explore-panel">
+      <div class="panel-head">
+        <div class="tabs" role="tablist">
+          <button class="tab active" data-tab="browser" role="tab">Browser</button>
+          <button class="tab" data-tab="largest" role="tab">Largest files</button>
+        </div>
+      </div>
+
+      <div id="view-browser">
+        <div class="view-bar">
+          <div id="breadcrumb" class="breadcrumb mono"></div>
+          <span class="muted mono" id="browser-meta">–</span>
+        </div>
+        <div id="file-detail" class="file-detail mono hidden"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="col-name sortable" data-sort="name">Name</th>
+                <th class="col-size sortable" data-sort="size">Size</th>
+                <th class="col-share">Share</th>
+              </tr>
+            </thead>
+            <tbody id="browser-body">
+              <tr><td colspan="3" class="muted empty">loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="view-largest" class="hidden">
+        <div class="view-bar">
+          <span class="muted mono" id="largest-status">–</span>
+          <div class="largest-actions">
+            <select id="largest-limit" class="select">
+              <option value="5">Top 5</option>
+              <option value="10" selected>Top 10</option>
+            </select>
+            <button id="largest-refresh" class="btn">Rescan</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="col-rank">#</th>
+                <th class="col-size">Size</th>
+                <th>Path</th>
+                <th class="col-share">Share</th>
+              </tr>
+            </thead>
+            <tbody id="largest-body">
+              <tr><td colspan="4" class="muted empty">open this tab to scan</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
