@@ -8,6 +8,19 @@ No dependencies, no build step, no internet. Python 3 standard library plus
 plain HTML/JS/CSS. Everything runs on your machine and the server only listens
 on `127.0.0.1`.
 
+## Table of Contents
+
+- [Quick start](#quick-start)
+- [What it shows](#what-it-shows)
+- [How it works](#how-it-works)
+- [Project structure](#project-structure)
+- [Permissions](#permissions)
+- [Releases](#releases)
+- [PR title suggestions](#pr-title-suggestions)
+- [Contributing](#contributing)
+- [Development and tests](#development-and-tests)
+- [License](#license)
+
 ## Quick start
 
 ```sh
