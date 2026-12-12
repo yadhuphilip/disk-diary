@@ -220,8 +220,13 @@ def start_largest_scan(root=LARGEST_ROOT):
 def largest_payload(limit, force=False):
     limit = max(1, min(50, limit))
     cache = load_largest_cache()
+    cached = cache.get("files", [])
+    # Drop entries deleted since the scan; that also invalidates the cache.
+    existing = [f for f in cached if os.path.exists(f["path"])]
+    vanished = len(existing) != len(cached)
     fresh = (
-        cache.get("files")
+        existing
+        and not vanished
         and cache.get("version") == LARGEST_VERSION
         and cache.get("root") == LARGEST_ROOT
         and time.time() - cache.get("ts", 0) < LARGEST_TTL
@@ -235,7 +240,7 @@ def largest_payload(limit, force=False):
         "status": status,
         "root": cache.get("root", LARGEST_ROOT),
         "generated_at": cache.get("generated_at"),
-        "files": cache.get("files", [])[:limit],
+        "files": existing[:limit],
     }
 
 
@@ -322,6 +327,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(200)
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-cache")
         self.end_headers()
         self.wfile.write(body)
 
