@@ -72,6 +72,13 @@ it starts one background scan and answers `status:"scanning"` immediately.
 The UI polls every 2 s until the cache is refreshed. `refresh=1` forces a new
 scan. A scan never runs twice concurrently.
 
+Cached paths are checked with `os.path.exists` on every request (cheap: at
+most 50 stats). Entries deleted since the scan are dropped from the response
+and invalidate the cache, so a deleted file disappears immediately and a
+rescan starts in the background. The UI reloads the tab every time it is
+opened, and static files are served with `Cache-Control: no-cache`, so an
+updated `app.js` is never hidden by the browser cache.
+
 ## 5. UI rendering (`ui/app.js`)
 
 - **Line chart:** maps history rows to an SVG path. Y range is padded 12%

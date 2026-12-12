@@ -49,17 +49,40 @@ class ScanPathTest(unittest.TestCase):
         self.assertIn("error", data)
 
     def test_largest_payload_reads_fresh_cache_without_scanning(self):
+        path = os.path.join(self.tmp.name, "big.bin")
+        with open(path, "wb") as f:
+            f.write(b"x" * 100)
         with open(server.LARGEST_CACHE, "w") as f:
             json.dump({
                 "version": server.LARGEST_VERSION,
                 "ts": time.time(),
                 "generated_at": "2026-01-01T00:00:00",
                 "root": server.LARGEST_ROOT,
-                "files": [{"path": "/x/big.bin", "size": 100}],
+                "files": [{"path": path, "size": 100}],
             }, f)
         payload = server.largest_payload(5)
         self.assertEqual(payload["status"], "ready")
-        self.assertEqual(payload["files"][0]["path"], "/x/big.bin")
+        self.assertEqual(payload["files"][0]["path"], path)
+
+    def test_largest_payload_drops_vanished_files(self):
+        with open(server.LARGEST_CACHE, "w") as f:
+            json.dump({
+                "version": server.LARGEST_VERSION,
+                "ts": time.time(),
+                "generated_at": "2026-01-01T00:00:00",
+                "root": server.LARGEST_ROOT,
+                "files": [{"path": "/nope/gone.bin", "size": 10}],
+            }, f)
+        calls = []
+        old = server.start_largest_scan
+        server.start_largest_scan = lambda root: calls.append(root)
+        try:
+            payload = server.largest_payload(5)
+        finally:
+            server.start_largest_scan = old
+        self.assertEqual(payload["status"], "scanning")
+        self.assertEqual(payload["files"], [])
+        self.assertEqual(calls, [server.LARGEST_ROOT])
 
 
 if __name__ == "__main__":

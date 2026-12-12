@@ -464,6 +464,8 @@ tbody tr:last-child td { border-bottom: 0; }
   cursor: pointer;
 }
 .btn:hover, .select:hover { border-color: var(--accent); color: var(--accent); }
+.btn:disabled { opacity: 0.45; cursor: default; }
+.btn:disabled:hover { border-color: var(--border); color: var(--text); }
 
 .col-rank { width: 36px; text-align: right; }
 td.col-rank { text-align: right; }

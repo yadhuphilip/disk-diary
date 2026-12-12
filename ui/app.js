@@ -330,10 +330,11 @@ function initBrowser() {
 
 /* ---------------------------------------------------------------- largest files */
 
-const largest = { files: [], timer: null, loaded: false };
+const largest = { files: [], timer: null };
 
 function renderLargest(data) {
   largest.files = data.files || [];
+  $("#largest-refresh").disabled = data.status === "scanning";
   const statusEl = $("#largest-status");
   if (data.status === "scanning") {
     statusEl.innerHTML = `<span class="spinner"></span>scanning disk${data.generated_at ? ` · cached from ${data.generated_at}` : ""}…`;
@@ -379,10 +380,8 @@ function switchTab(name) {
   document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.tab === name));
   $("#view-browser").classList.toggle("hidden", name !== "browser");
   $("#view-largest").classList.toggle("hidden", name !== "largest");
-  if (name === "largest" && !largest.loaded) {
-    largest.loaded = true;
-    loadLargest();
-  }
+  // Always reload: cached results are instant and deleted files are filtered.
+  if (name === "largest") loadLargest();
 }
 
 function initTabs() {
